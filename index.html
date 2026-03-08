@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AX Voice - Advanced Voice AI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;600&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #000;
+            color: #fff;
+            overflow-x: hidden;
+        }
+
+        /* Liquid Glass Effect */
+        .liquid-glass {
+            background: rgba(10, 20, 40, 0.25);
+            backdrop-filter: blur(20px) saturate(180%);
+            -webkit-backdrop-filter: blur(20px) saturate(180%);
+            border: 1px solid rgba(100, 150, 255, 0.2);
+            box-shadow: 
+                0 8px 32px 0 rgba(0, 0, 0, 0.37),
+                inset 0 0 20px rgba(100, 150, 255, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .liquid-glass::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(59, 130, 246, 0.1) 0%, transparent 70%);
+            animation: liquidMove 8s ease-in-out infinite;
+        }
+
+        @keyframes liquidMove {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            25% { transform: translate(10%, 10%) rotate(5deg); }
+            50% { transform: translate(-5%, 15%) rotate(-5deg); }
+            75% { transform: translate(-10%, -10%) rotate(3deg); }
+        }
+
+        .glass-btn {
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.3), rgba(147, 51, 234, 0.3));
+            border: 1px solid rgba(100, 150, 255, 0.4);
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .glass-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 40px rgba(59, 130, 246, 0.4);
+            border-color: rgba(100, 200, 255, 0.8);
+        }
+
+        .glass-btn::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(255,255,255,0.1), transparent);
+            transform: rotate(45deg);
+            transition: all 0.5s;
+        }
+
+        .glass-btn:hover::after {
+            left: 100%;
+        }
+
+        /* Animated Background */
+        .bg-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: radial-gradient(ellipse at bottom, #1b2735 0%, #090a0f 100%);
+            overflow: hidden;
+        }
+
+        .glow {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.5;
+            animation: float 10s infinite ease-in-out;
+        }
+
+        .glow-1 {
+            width: 400px;
+            height: 400px;
+            background: #2563eb;
+            top: 10%;
+            left: 10%;
+        }
+
+        .glow-2 {
+            width: 300px;
+            height: 300px;
+            background: #7c3aed;
+            bottom: 20%;
+            right: 10%;
+            animation-delay: -5s;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            33% { transform: translate(30px, -50px) scale(1.1); }
+            66% { transform: translate(-20px, 20px) scale(0.9); }
+        }
+
+        /* Voice Wave Animation */
+        .voice-wave {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            height: 60px;
+        }
+
+        .voice-bar {
+            width: 6px;
+            background: linear-gradient(to top, #3b82f6, #60a5fa);
+            border-radius: 3px;
+            animation: wave 1s ease-in-out infinite;
+        }
+
+        .voice-bar:nth-child(1) { animation-delay: 0s; height: 20%; }
+        .voice-bar:nth-child(2) { animation-delay: 0.1s; height: 40%; }
+        .voice-bar:nth-child(3) { animation-delay: 0.2s; height: 60%; }
+        .voice-bar:nth-child(4) { animation-delay: 0.3s; height: 40%; }
+        .voice-bar:nth-child(5) { animation-delay: 0.4s; height: 80%; }
+        .voice-bar:nth-child(6) { animation-delay: 0.5s; height: 100%; }
+        .voice-bar:nth-child(7) { animation-delay: 0.6s; height: 60%; }
+        .voice-bar:nth-child(8) { animation-delay: 0.7s; height: 40%; }
+        .voice-bar:nth-child(9) { animation-delay: 0.8s; height: 20%; }
+
+        @keyframes wave {
+            0%, 100% { transform: scaleY(0.5); opacity: 0.5; }
+            50% { transform: scaleY(1); opacity: 1; }
+        }
+
+        .recording .voice-bar {
+            animation-duration: 0.5s;
+            background: linear-gradient(to top, #ef4444, #f87171);
+        }
+
+        /* Anime Cards */
+        .anime-card {
+            background: rgba(20, 30, 50, 0.4);
+            border: 1px solid rgba(100, 150, 255, 0.2);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .anime-card:hover {
+            transform: translateY(-5px) scale(1.02);
+            border-color: rgba(59, 130, 246, 0.8);
+            box-shadow: 0 20px 40px rgba(59, 130, 246, 0.3);
+        }
+
+        .anime-card.selected {
+            border-color: #3b82f6;
+            background: rgba(59, 130, 246, 0.2);
+            box-shadow: 0 0 30px rgba(59, 130, 246, 0.5);
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #3b82f6;
+            border-radius: 4px;
+        }
+
+        /* Login Animation */
+        .login-container {
+            animation: slideIn 0.6s ease-out;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .hidden-section {
+            display: none !important;
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* Admin Panel Styles */
+        .admin-card {
+            background: rgba(30, 41, 59, 0.6);
+            border-left: 4px solid #3b82f6;
+        }
+
+        .user-row {
+            transition: all 0.2s;
+        }
+
+        .user-row:hover {
+            background: rgba(59, 130, 246, 0.1);
+        }
+
+        /* Toggle Switch */
+        .toggle-switch {
+            position: relative;
+            width: 50px;
+            height: 26px;
+            background: #334155;
+            border-radius: 13px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .toggle-switch.active {
+            background: #3b82f6;
+        }
+
+        .toggle-switch::after {
+            content: '';
+            position: absolute;
+            width: 22px;
+            height: 22px;
+            background: white;
+            border-radius: 50%;
+            top: 2px;
+            left: 2px;
+            transition: transform 0.3s;
+        }
+
+        .toggle-switch.active::after {
+            transform: translateX(24px);
+        }
+
+        /* Range Slider */
+        input[type="range"] {
+            -webkit-appearance: none;
+            width: 100%;
+            height: 6px;
+            background: rgba(100, 150, 255, 0.2);
+            border-radius: 3px;
+            outline: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 20px;
+            height: 20px;
+            background: #3b82f6;
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 0 10px rgba(59, 130, 246, 0.8);
+        }
+
+        .logo-text {
+            font-family: 'Orbitron', sans-serif;
+            background: linear-gradient(135deg, #60a5fa, #a78bfa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 30px rgba(96, 165, 250, 0.5);
+        }
+
+        .feature-icon {
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.2), rgba(147, 51, 234, 0.2));
+            border: 1px solid rgba(100, 150, 255, 0.3);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Background Animation -->
+    <div class="bg-animation">
+        <div class="glow glow-1"></div>
+        <div class="glow glow-2"></div>
+    </div>
+
+    <!-- Login Section -->
+    <div id="loginSection" class="min-h-screen flex items-center justify-center p-4">
+        <div class="login-container liquid-glass rounded-3xl p-8 w-full max-w-md">
+            <div class="text-center mb-8">
+                <h1 class="text-5xl font-bold logo-text mb-2">AX VOICE</h1>
+                <p class="text-blue-300 text-sm tracking-widest">NEXT GEN VOICE AI</p>
+            </div>
+
+            <div class="space-y-6">
+                <div>
+                    <label class="block text-blue-200 text-sm mb-2 font-semibold">Email Address</label>
+                    <div class="relative">
+                        <i class="fas fa-envelope absolute left-4 top-4 text-blue-400"></i>
+                        <input type="email" id="loginEmail" placeholder="Enter your email" 
+                            class="w-full bg-black/30 border border-blue-500/30 rounded-xl py-3 pl-12 pr-4 text-white placeholder-blue-300/50 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-blue-200 text-sm mb-2 font-semibold">Password</label>
+                    <div class="relative">
+                        <i class="fas fa-lock absolute left-4 top-4 text-blue-400"></i>
+                        <input type="password" id="loginPassword" placeholder="••••••••" 
+                            class="w-full bg-black/30 border border-blue-500/30 rounded-xl py-3 pl-12 pr-4 text-white placeholder-blue-300/50 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all">
+                    </div>
+                </div>
+
+                <button onclick="handleLogin()" class="w-full glass-btn text-white font-bold py-4 rounded-xl text-lg tracking-wide">
+                    <i class="fas fa-sign-in-alt mr-2"></i> LOGIN
+                </button>
+
+                <div class="flex justify-between text-sm text-blue-300/70">
+                    <label class="flex items-center cursor-pointer hover:text-blue-300">
+                        <input type="checkbox" class="mr-2 accent-blue-500"> Remember me
+                    </label>
+                    <a href="#" class="hover:text-blue-300 transition-colors">Forgot Password?</a>
+                </div>
+
+                <div class="relative my-6">
+                    <div class="absolute inset-0 flex items-center">
+                        <div class="w-full border-t border-blue-500/30"></div>
+                    </div>
+                    <div class="relative flex justify-center text-sm">
+                        <span class="px-2 bg-slate-900/50 text-blue-300 rounded">Or continue with</span>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <button class="glass-btn py-3 rounded-xl flex items-center justify-center gap-2 text-sm">
+                        <i class="fab fa-google text-red-400"></i> Google
+                    </button>
+                    <button class="glass-btn py-3 rounded-xl flex items-center justify-center gap-2 text-sm">
+                        <i class="fab fa-github text-white"></i> GitHub
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main App Section -->
+    <div id="mainApp" class="hidden-section min-h-screen">
+        <!-- Navigation -->
+        <nav class="liquid-glass sticky top-0 z-50 px-6 py-4">
+            <div class="max-w-7xl mx-auto flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center">
+                        <i class="fas fa-wave-square text-white"></i>
+                    </div>
+                    <span class="text-2xl font-bold logo-text">AX VOICE</span>
+                </div>
+
+                <div class="hidden md:flex items-center gap-8">
+                    <button onclick="showSection('voiceChanger')" class="nav-btn text-blue-300 hover:text-white transition-colors font-medium">
+                        <i class="fas fa-microphone-lines mr-2"></i>Voice Changer
+                    </button>
+                    <button onclick="showSection('voiceCloner')" class="nav-btn text-blue-300 hover:text-white transition-colors font-medium">
+                        <i class="fas fa-clone mr-2"></i>Voice Cloner
+                    </button>
+                    <button onclick="showSection('animeVoices')" class="nav-btn text-blue-300 hover:text-white transition-colors font-medium">
+                        <i class="fas fa-dragon mr-2"></i>Anime Voices
+                    </button>
+                    <button id="adminBtn" onclick="showSection('adminPanel')" class="nav-btn text-blue-300 hover:text-white transition-colors font-medium hidden">
+                        <i class="fas fa-shield-alt mr-2"></i>Admin
+                    </button>
+                </div>
+
+                <div class="flex items-center gap-4">
+                    <div class="text-right hidden sm:block">
+                        <p id="userName" class="text-sm font-semibold text-white">User</p>
+                        <p id="userRole" class="text-xs text-blue-400">Member</p>
+                    </div>
+                    <button onclick="logout()" class="glass-btn px-4 py-2 rounded-lg text-sm">
+                        <i class="fas fa-sign-out-alt"></i>
+                    </button>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Dashboard Content -->
+        <div class="max-w-7xl mx-auto p-6 space-y-8">
+            
+            <!-- Welcome Section -->
+            <div class="liquid-glass rounded-3xl p-8 relative overflow-hidden">
+                <div class="relative z-10">
+                    <h2 class="text-3xl font-bold mb-2">Welcome back, <span id="welcomeName">User</span>! 👋</h2>
+                    <p class="text-blue-200">Transform your voice with AI-powered technology</p>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-6">
+                        <div class="glass-btn rounded-xl p-4 text-center">
+                            <i class="fas fa-music text-3xl text-blue-400 mb-2"></i>
+                            <p class="text-2xl font-bold">50+</p>
+                            <p class="text-sm text-blue-300">Voice Effects</p>
+                        </div>
+                        <div class="glass-btn rounded-xl p-4 text-center">
+                            <i class="fas fa-bolt text-3xl text-purple-400 mb-2"></i>
+                            <p class="text-2xl font-bold">0.3s</p>
+                            <p class="text-sm text-blue-300">Latency</p>
+                        </div>
+                        <div class="glass-btn rounded-xl p-4 text-center">
+                            <i class="fas fa-users text-3xl text-pink-400 mb-2"></i>
+                            <p class="text-2xl font-bold">100+</p>
+                            <p class="text-sm text-blue-300">Anime Characters</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Voice Changer Section -->
+            <div id="voiceChanger" class="section-content">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <!-- Recording Panel -->
+                    <div class="liquid-glass rounded-3xl p-6">
+                        <h3 class="text-xl font-bold mb-4 flex items-center gap-2">
+                            <i class="fas fa-microphone text-blue-400"></i>
+                            Real-time Voice Changer
+                        </h3>
+                        
+                        <div class="bg-black/40 rounded-2xl p-8 mb-6 text-center">
+                            <div id="waveContainer" class="voice-wave justify-center mb-4 opacity-30">
+                                <div class="voice-bar"></div>
+                                <div class="voice-bar"></div>
+                                <div class="voice-bar"></div>
+                                <div class="voice-bar"></div>
+                                <div class="voice-bar"></div>
+                                <div class="voice-bar"></div>
+                                <div class="voice-bar"></div>
+                                <div class="voice-bar"></div>
+                                <div class="voice-bar"></div>
+                            </div>
+                            <p id="recordingStatus" class="text-blue-300 mb-4">Tap microphone to start</p>
+                            
+                            <button id="recordBtn" onclick="toggleRecording()" class="w-20 h-20 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center mx-auto hover:scale-110 transition-transform shadow-lg shadow-blue-500/50">
+                                <i class="fas fa-microphone text-3xl text-white"></i>
+                            </button>
+                        </div>
+
+                        <div class="space-y-4">
+                            <div>
+                                <label class="text-sm text-blue-300 mb-2 block">Pitch</label>
+                                <input type="range" min="-20" max="20" value="0" class="w-full" oninput="updateEffect('pitch', this.value)">
+                                <div class="flex justify-between text-xs text-blue-400 mt-1">
+                                    <span>Low</span>
+                                    <span id="pitchValue">0</span>
+                                    <span>High</span>
+                                </div>
+                            </div>
+                            
+                            <div>
+                                <label class="text-sm text-blue-300 mb-2 block">Reverb</label>
+                                <input type="range" min="0" max="100" value="0" class="w-full" oninput="updateEffect('reverb', this.value)">
+                            </div>
+
+                            <div>
+                                <label class="text-sm text-blue-300 mb-2 block">Robot Effect</label>
+                                <input type="range" min="0" max="100" value="0" class="w-full" oninput="updateEffect('robot', this.value)">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Effects Panel -->
+                    <div class="liquid-glass rounded-3xl p-6">
+                        <h3 class="text-xl font-bold mb-4">Quick Effects</h3>
+                        <div class="grid grid-cols-2 gap-3">
+                            <button onclick="applyPreset('helium')" class="glass-btn p-4
